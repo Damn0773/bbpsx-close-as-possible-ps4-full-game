@@ -1,0 +1,281 @@
+﻿Comparing files SRC\main.c.bak and SRC\MAIN.C
+***** SRC\main.c.bak
+21897:  death gives it */
+21898:          unsigned rel_ = prev_buttons & ~pad.buttons; rel_ &= ~ui_old_;      // l1_release: the pistol fires when L1 is let go, 
+21899:  never while it is held
+21900:          static int l1_armed_ = 0; if (pressed & SCE_CTRL_LTRIGGER) l1_armed_ = (dead_t < 0.0f && !g_inv_open && fade_st == 0 &&
+21901:   !flying); int l1_up_ = (rel_ & SCE_CTRL_LTRIGGER) && l1_armed_; if (rel_ & SCE_CTRL_LTRIGGER) l1_armed_ = 0;
+21902:          static int back_l2_prev = 0, back_r2_prev = 0;
+***** SRC\MAIN.C
+21897:  death gives it */
+21898:          unsigned rel_ = prev_buttons & ~pad.buttons; rel_ &= ~ui_old_;
+21899:          static int back_l2_prev = 0, back_r2_prev = 0;
+*****
+
+***** SRC\main.c.bak
+21912:          int back_r2_press = back_r2 && !back_r2_prev;
+21913:          back_l2_prev = back_l2;
+***** SRC\MAIN.C
+21909:          int back_r2_press = back_r2 && !back_r2_prev;
+21910:          int back_r2_rel   = !back_r2 && back_r2_prev;
+21911:          back_l2_prev = back_l2;
+*****
+
+***** SRC\main.c.bak
+21915:          int can_gun_ = hunter_ok && !flying && dead_t < 0.0f && !g_inv_open && wpn_lgun() && wpn_l() != 8 && !(w2h_open_);
+21916:          static int aim_cancel_ = 0; if (!(pad.buttons & SCE_CTRL_LTRIGGER)) { if (aim_cancel_ && l1_up_) l1_up_ = 0; aim_cancel
+21917:  _ = 0; }      // aim_cancel: X while aiming drops the aim and the coming L1 release fires nothing
+21918:          if (can_gun_ && (pad.buttons & SCE_CTRL_LTRIGGER) && (pad.buttons & SCE_CTRL_SQUARE) && !aim_cancel_ && (pressed & SCE_
+21919:  CTRL_CROSS)) aim_cancel_ = 1;
+21920:          int gun_press = (l1_up_ || back_l2_press) && can_gun_;      // the extended axe is two-handed: no firearm              
+21921:     // L1: fire the pistol (on release)
+21922:          { int hold_ = can_gun_ && !aim_cancel_ && (pad.buttons & SCE_CTRL_LTRIGGER) && (pad.buttons & SCE_CTRL_SQUARE);      //
+21923:   free_aim: only while L1 and Square are held together
+21924:            if (hold_ || (aim_cancel_ && (pad.buttons & SCE_CTRL_LTRIGGER))) pressed &= ~(SCE_CTRL_SQUARE | SCE_CTRL_CROSS);     
+21925:   // (that Square is the aim, not a weapon transform)
+21926:            if (!can_gun_ || (g_mono && !g_quick_mono())) g_mono = 0;
+21927:            if (g_mono) pressed &= ~(SCE_CTRL_RTRIGGER | SCE_CTRL_CIRCLE | SCE_CTRL_TRIANGLE | SCE_CTRL_SQUARE);      // monocula
+21928:  r: shooting only
+21929:            g_aim = hold_ || g_mono || (g_aim && (gun_press || gun_t >= 0.0f)); }      // the extended axe is two-handed: no fire
+21930:  arm                 // L1: fire the pistol
+21931:          prev_buttons = wm_mask ? wm_real : pad.buttons;
+***** SRC\MAIN.C
+21913:          int can_gun_ = hunter_ok && !flying && dead_t < 0.0f && !g_inv_open && wpn_lgun() && wpn_l() != 8 && !(w2h_open_);
+21914:          int gun_press = back_l2_press && can_gun_;      // PS4 L2 (Left Rear Touchpad): fire firearm
+21915:          { int hold_ = can_gun_ && back_l2 && (pad.buttons & SCE_CTRL_LTRIGGER);      // Hold L2 + L1 for free aim
+21916:            if (hold_) pressed &= ~SCE_CTRL_LTRIGGER;
+21917:            if (!can_gun_ || (g_mono && !g_quick_mono())) g_mono = 0;
+21918:            if (g_mono) pressed &= ~(SCE_CTRL_RTRIGGER | SCE_CTRL_CIRCLE | SCE_CTRL_TRIANGLE | SCE_CTRL_SQUARE | SCE_CTRL_LTRIGGE
+21919:  R);
+21920:            g_aim = hold_ || g_mono || (g_aim && (gun_press || gun_t >= 0.0f)); }
+21921:          prev_buttons = wm_mask ? wm_real : pad.buttons;
+*****
+
+***** SRC\main.c.bak
+22011:          }
+22012:          { static float up_t_ = -1.0f; if (up_t_ > 0.0f) { up_t_ -= dt; if (up_t_ <= 0.0f) { up_t_ = -1.0f; if (g_quick_mono()) 
+22013:  { if (hunter_ok && !flying && dead_t < 0.0f) { g_mono = !g_mono; if (g_mono) lock_idx = -1; say(g_mono ? "MONOCULAR" : "MONOCUL
+22014:  AR OFF"); } } else g_quick_use = 1; } }
+22015:            if ((pressed & SCE_CTRL_UP) && dead_t < 0.0f && !flying) { if (up_t_ > 0.0f) { if (g_mono) { g_mono = 0; say("MONOCUL
+22016:  AR OFF"); } quick_cycle(); up_t_ = -1.0f; say(g_quick[g_quick_sel][0] ? g_quick[g_quick_sel] : "NO QUICK ITEM"); } else up_t_ =
+22017:   0.3f; pressed &= ~SCE_CTRL_UP; } }      // D-pad up: tap = use the quick item (after 0.3 s; the Monocular = its first-person a
+22018:  im), tap twice = next quick item
+22019:          if (g_menu_rest) { pressed |= SCE_CTRL_UP; g_menu_rest = 0; }                                                          
+***** SRC\MAIN.C
+22001:          }
+22002:          if ((pressed & SCE_CTRL_SQUARE) && dead_t < 0.0f && !flying) {
+22003:              if (g_quick_mono()) { if (hunter_ok) { g_mono = !g_mono; if (g_mono) lock_idx = -1; say(g_mono ? "MONOCULAR" : "MON
+22004:  OCULAR OFF"); } }
+22005:              else g_quick_use = 1;
+22006:              pressed &= ~SCE_CTRL_SQUARE;
+22007:          }
+22008:          if ((pressed & SCE_CTRL_UP) && dead_t < 0.0f && !flying) {
+22009:              if (g_mono) { g_mono = 0; say("MONOCULAR OFF"); }
+22010:              quick_cycle();
+22011:              say(g_quick[g_quick_sel][0] ? g_quick[g_quick_sel] : "NO QUICK ITEM");
+22012:              pressed &= ~SCE_CTRL_UP;
+22013:          }
+22014:          if (g_menu_rest) { pressed |= SCE_CTRL_UP; g_menu_rest = 0; }                                                          
+*****
+
+***** SRC\main.c.bak
+22349:  ; snd_play(S_W_TONI_BREAK, 1.0f); } }
+22350:          if (hunter_ok && wpn_r() == 11 && (pressed & SCE_CTRL_SQUARE) && attack_t < 0.0f && hurt_t < 0.0f && heal_t < 0.0f && d
+22351:  odge_t < 0.0f && gun_t < 0.0f && visc_t < 0.0f) { g_toni_t = TONI_CHARGE; heal_toni = 1; heal_dur = a_heal >= 0 ? H.anim[a_heal
+22352:  ].nf / H.anim[a_heal].fps : 1.3f; if (heal_dur > 2.5f) heal_dur = 2.5f; if (heal_dur < 0.6f) heal_dur = 0.6f; if (g_lay_ok && a
+22353:  _heal >= 0) { toni_t = 0.0f; toni_dur = H.anim[a_heal].nf / H.anim[a_heal].fps; } else { heal_t = 0.0f; heal_done = 1; } snd_pl
+22354:  ay_lr(S_LIGHTNING, 0.22f, 0.22f, 1.35f); snd_play(S_W_TONI_ACT, 1.0f); }
+22355:          { static int last_wr = -9; if (wpn_r() != last_wr) { if (last_wr == 1 || last_wr == 15 || wr_axe_) { cl_open = 0; xform
+***** SRC\MAIN.C
+22344:  ; snd_play(S_W_TONI_BREAK, 1.0f); } }
+22345:          if (hunter_ok && wpn_r() == 11 && (pressed & SCE_CTRL_LTRIGGER) && attack_t < 0.0f && hurt_t < 0.0f && heal_t < 0.0f &&
+22346:   dodge_t < 0.0f && gun_t < 0.0f && visc_t < 0.0f) { g_toni_t = TONI_CHARGE; heal_toni = 1; heal_dur = a_heal >= 0 ? H.anim[a_he
+22347:  al].nf / H.anim[a_heal].fps : 1.3f; if (heal_dur > 2.5f) heal_dur = 2.5f; if (heal_dur < 0.6f) heal_dur = 0.6f; if (g_lay_ok &&
+22348:   a_heal >= 0) { toni_t = 0.0f; toni_dur = H.anim[a_heal].nf / H.anim[a_heal].fps; } else { heal_t = 0.0f; heal_done = 1; } snd_
+22349:  play_lr(S_LIGHTNING, 0.22f, 0.22f, 1.35f); snd_play(S_W_TONI_ACT, 1.0f); }
+22350:          { static int last_wr = -9; if (wpn_r() != last_wr) { if (last_wr == 1 || last_wr == 15 || wr_axe_) { cl_open = 0; xform
+*****
+
+***** SRC\main.c.bak
+22356:  _t = -1.0f; wa_cur = wa_cidle >= 0 ? wa_cidle : wa_close; wt = 999.0f; } last_wr = wpn_r(); } }
+22357:          if (wr_axe_ && hunter_ok && ((pressed & SCE_CTRL_SQUARE) || (cl_open && (pressed & SCE_CTRL_LTRIGGER))) && xform_t < 0.
+22358:  0f && attack_t < 0.0f && hurt_t < 0.0f && heal_t < 0.0f && dodge_t < 0.0f && gun_t < 0.0f && visc_t < 0.0f && !flame_on) {
+22359:                                         // the Hunter's Axe: SQUARE takes it in both hands (or back to one), L1 lets go of the s
+22360:  econd hand
+22361:              snd_xform(0.6f);      // axe_grip_snd: the lever (switch) sound, as in the earlier builds
+22362:              if (a_2htr >= 0) {                                              // Gascoigne's 2HTransform plays (reversed to let g
+22363:  o); the grip changes at the end
+22364:                  xform_to = !cl_open; xform_dur = H.anim[a_2htr].nf / H.anim[a_2htr].fps / 1.3f; xform_t = 0.0f; wa_cur = -1;
+22365:                  if (!g_lay_ok) { a_prev = a_cur; t_prev = t_cur; a_cur = a_2htr; t_cur = xform_to ? 0.0f : (H.anim[a_2htr].nf -
+22366:   1) / H.anim[a_2htr].fps; blend = 1.0f; blend_len = 0.10f; }
+22367:              } else cl_open = !cl_open;
+22368:          }
+22369:          if (hunter_ok && (H.nWA || wr_axe_) && (wpn_r_xform() || wr_axe_) && (pressed & SCE_CTRL_SQUARE) && xform_t < 0.0f && (
+22370:  attack_t >= 0.0f || since_atk < 0.45f) && hurt_t < 0.0f && heal_t < 0.0f && dodge_t < 0.0f && gun_t < 0.0f && visc_t < 0.0f && 
+22371:  stam >= COST_ATTACK) {
+22372:              cl_open = !cl_open;
+22373:              if (wpn_r() != 11) wxform();
+22374:              snd_xform(0.8f);
+22375:              atk_mult = 1.25f;
+22376:              atk_anim = (cl_open && a_attack_open >= 0) ? a_attack_open : a_attack;
+22377:              if (atk_anim >= 0) {
+***** SRC\MAIN.C
+22351:  _t = -1.0f; wa_cur = wa_cidle >= 0 ? wa_cidle : wa_close; wt = 999.0f; } last_wr = wpn_r(); } }
+22352:          // PS4 L1 Mid-Combo Transformation Attack (triggered right after R1/R2 or dodge/roll)
+22353:          if (hunter_ok && (H.nWA || wr_axe_) && (wpn_r_xform() || wr_axe_) && (pressed & SCE_CTRL_LTRIGGER) && xform_t < 0.0f &&
+22354:   (attack_t >= 0.0f || since_atk < 0.50f || dodge_t >= 0.0f) && hurt_t < 0.0f && heal_t < 0.0f && gun_t < 0.0f && visc_t < 0.0f 
+22355:  && stam >= COST_ATTACK) {
+22356:              xform_to = !cl_open;
+22357:              if (wpn_r() != 11) wxform();
+22358:              if (wr_axe_) {
+22359:                  cl_open = xform_to;
+22360:              } else {
+22361:                  wa_cur = xform_to ? wa_open : wa_close; xform_dur = weapon_len(wa_cur) * 0.65f; wt = 0.0f; xform_t = 0.0f;
+22362:                  if (wa_cur < 0) { cl_open = xform_to; xform_t = -1.0f; }
+22363:              }
+22364:              atk_mult = 1.35f;
+22365:              atk_anim = (xform_to && a_attack_open >= 0) ? a_attack_open : a_attack;
+22366:              if (atk_anim >= 0) {
+*****
+
+***** SRC\main.c.bak
+22379:                  snd_play(S_SWING_HEAVY, 1.0f);
+22380:                  attack_t = 0.0f; g_pl_atk_go++; swing_hit = 0; stam -= COST_ATTACK * 1.2f * wpn_stam(); stam_delay = STAM_DELAY
+22381:  ;
+22382:                  atk_vx = cosf(face) * (ATTACK_LUNGE * 1.25f) / attack_dur;
+22383:                  atk_vy = sinf(face) * (ATTACK_LUNGE * 1.25f) / attack_dur;
+22384:                  a_prev = a_cur; t_prev = t_cur; a_cur = atk_anim; t_cur = 0.0f; blend = 1.0f; blend_len = 0.10f;
+22385:              }
+22386:              pressed &= ~SCE_CTRL_SQUARE;
+22387:          }
+22388:          if (hunter_ok && H.nWA && wpn_r_xform() && (pressed & SCE_CTRL_SQUARE) && xform_t < 0.0f && attack_t < 0.0f && hurt_t <
+22389:   0.0f && heal_t < 0.0f && dodge_t < 0.0f && gun_t < 0.0f && visc_t < 0.0f) {
+22390:              xform_to = !cl_open;                                          // SQUARE: transform the cleaver
+22391:              if (wpn_r() != 11) wxform();
+***** SRC\MAIN.C
+22368:                  snd_play(S_SWING_HEAVY, 1.0f);
+22369:                  attack_t = 0.0f; g_pl_atk_go++; swing_hit = 0; dodge_t = -1.0f; stam -= COST_ATTACK * 1.2f * wpn_stam(); stam_d
+22370:  elay = STAM_DELAY;
+22371:                  atk_vx = cosf(face) * (ATTACK_LUNGE * 1.35f) / attack_dur;
+22372:                  atk_vy = sinf(face) * (ATTACK_LUNGE * 1.35f) / attack_dur;
+22373:                  a_prev = a_cur; t_prev = t_cur; a_cur = atk_anim; t_cur = 0.0f; blend = 1.0f; blend_len = 0.08f;
+22374:              }
+22375:              pressed &= ~SCE_CTRL_LTRIGGER;
+22376:          }
+22377:          // PS4 L1 Standing Weapon Transform
+22378:          if (wr_axe_ && hunter_ok && (pressed & SCE_CTRL_LTRIGGER) && xform_t < 0.0f && attack_t < 0.0f && hurt_t < 0.0f && heal
+22379:  _t < 0.0f && dodge_t < 0.0f && gun_t < 0.0f && visc_t < 0.0f && !flame_on) {
+22380:              snd_xform(0.6f);
+22381:              if (a_2htr >= 0) {
+22382:                  xform_to = !cl_open; xform_dur = H.anim[a_2htr].nf / H.anim[a_2htr].fps / 1.3f; xform_t = 0.0f; wa_cur = -1;
+22383:                  if (!g_lay_ok) { a_prev = a_cur; t_prev = t_cur; a_cur = a_2htr; t_cur = xform_to ? 0.0f : (H.anim[a_2htr].nf -
+22384:   1) / H.anim[a_2htr].fps; blend = 1.0f; blend_len = 0.10f; }
+22385:              } else cl_open = !cl_open;
+22386:          }
+22387:          if (hunter_ok && H.nWA && wpn_r_xform() && (pressed & SCE_CTRL_LTRIGGER) && xform_t < 0.0f && attack_t < 0.0f && hurt_t
+22388:   < 0.0f && heal_t < 0.0f && dodge_t < 0.0f && gun_t < 0.0f && visc_t < 0.0f) {
+22389:              xform_to = !cl_open;
+22390:              if (wpn_r() != 11) wxform();
+*****
+
+***** SRC\main.c.bak
+22393:              if (wa_cur < 0) { cl_open = xform_to; xform_t = -1.0f; }
+22394:              { char b[200]; snprintf(b, sizeof b, "square to=%d anim=%d dur=%.2f", xform_to, wa_cur, xform_dur); maplog("%s%s", 
+22395:  b, ""); }
+22396:          }
+***** SRC\MAIN.C
+22392:              if (wa_cur < 0) { cl_open = xform_to; xform_t = -1.0f; }
+22393:              { char b[200]; snprintf(b, sizeof b, "l1 xform to=%d anim=%d dur=%.2f", xform_to, wa_cur, xform_dur); maplog("%s%s"
+22394:  , b, ""); }
+22395:          }
+*****
+
+***** SRC\main.c.bak
+22633:              }
+22634:              // --- the axe's spin: hold R1 while it is extended (two-handed halberd form) for a double 360 degree sweep
+22635:              if (w2h_open_ && (pad.buttons & SCE_CTRL_RTRIGGER)) { if (!spin_latch) spin_hold += dt; } else { spin_hold = 0.0f; 
+22636:  spin_latch = 0; }
+22637:              if (hunter_ok && spin_hold > 0.45f && !spin_on && !spin_latch && xform_t < 0.0f && dodge_t < 0.0f && hurt_t < 0.0f 
+22638:  && heal_t < 0.0f && visc_t < 0.0f && gun_t < 0.0f && a_attack_open >= 0 && stam >= COST_ATTACK_OPEN * 1.5f) {
+***** SRC\MAIN.C
+22632:              }
+22633:              // --- PS4 R2 (Right Rear Touchpad): hold in 2H form for 360 spin sweep, or hold to wind up charged heavy attack (t
+22634:  ap for quick heavy attack)
+22635:              if (w2h_open_ && back_r2) { if (!spin_latch) spin_hold += dt; } else { spin_hold = 0.0f; spin_latch = 0; }
+22636:              if (hunter_ok && spin_hold > 0.30f && !spin_on && !spin_latch && xform_t < 0.0f && dodge_t < 0.0f && hurt_t < 0.0f 
+22637:  && heal_t < 0.0f && visc_t < 0.0f && gun_t < 0.0f && a_attack_open >= 0 && stam >= COST_ATTACK_OPEN * 1.5f) {
+*****
+
+***** SRC\main.c.bak
+22647:              }
+22648:              // --- charged attack: hold R1 (axe in both hands: the spin takes over) to wind up, let go to strike
+22649:              {
+***** SRC\MAIN.C
+22646:              }
+22647:              {
+*****
+
+***** SRC\main.c.bak
+22652:  
+22653:                  int r1_ = (pad.buttons & SCE_CTRL_RTRIGGER) != 0;
+22654:                  if (r1_ && chg_t < 0.0f && !chg_latch && hv >= 0 && !(w2h_open_)) chg_hold += dt; else if (!r1_) { chg_hold = 0
+22655:  .0f; chg_latch = 0; }
+22656:                  if (hunter_ok && chg_t < 0.0f && hv >= 0 && chg_hold > 0.22f && !chg_latch && xform_t < 0.0f && dodge_t < 0.0f 
+22657:  && hurt_t < 0.0f && heal_t < 0.0f && visc_t < 0.0f && gun_t < 0.0f && !flame_on && stam >= COST_ATTACK * 1.5f) {
+***** SRC\MAIN.C
+22650:  
+22651:                  int r2_ = back_r2 != 0;
+22652:                  if (r2_ && chg_t < 0.0f && !chg_latch && hv >= 0 && !(w2h_open_)) chg_hold += dt; else if (!r2_) { chg_hold = 0
+22653:  .0f; chg_latch = 0; }
+22654:                  if (hunter_ok && chg_t < 0.0f && hv >= 0 && chg_hold > 0.10f && !chg_latch && xform_t < 0.0f && dodge_t < 0.0f 
+22655:  && hurt_t < 0.0f && heal_t < 0.0f && visc_t < 0.0f && gun_t < 0.0f && !flame_on && stam >= COST_ATTACK * 1.5f) {
+*****
+
+***** SRC\main.c.bak
+22661:                  }
+22662:                  if (chg_t >= 0.0f && (!r1_ || chg_t > 1.2f) && chg_i >= 0) {                      // released (or fully wound):
+22663:   strike
+22664:                      int a_ = hv_atk[chg_i]; float full = chg_t > 0.5f ? 1.0f : 0.6f; chg_t = -1.0f;
+***** SRC\MAIN.C
+22659:                  }
+22660:                  if (chg_t >= 0.0f && (!r2_ || chg_t > 1.2f) && chg_i >= 0) {
+22661:                      int a_ = hv_atk[chg_i]; float full = chg_t > 0.5f ? 1.0f : 0.6f; chg_t = -1.0f;
+*****
+
+***** SRC\main.c.bak
+22676:                  }
+22677:              }
+***** SRC\MAIN.C
+22673:                  }
+22674:                  if (hunter_ok && back_r2_press && hv < 0 && !busy && xform_t < 0.0f && stam >= COST_ATTACK * 1.4f && ((cl_open 
+22675:  && a_attack_open >= 0) || a_attack >= 0)) {
+22676:                      atk_mult = 1.35f; atk_anim = (cl_open && a_attack_open >= 0) ? a_attack_open : a_attack; atk_rev = 0;
+22677:                      attack_dur = H.anim[atk_anim].nf / H.anim[atk_anim].fps / 0.9f;
+22678:                      snd_play(S_SWING_HEAVY, 1.0f); attack_t = 0.0f; g_pl_atk_go++; swing_hit = 0; stam -= COST_ATTACK * 1.4f * 
+22679:  wpn_stam(); stam_delay = STAM_DELAY;
+22680:                      atk_vx = cosf(face) * (ATTACK_LUNGE * 1.3f) / attack_dur; atk_vy = sinf(face) * (ATTACK_LUNGE * 1.3f) / att
+22681:  ack_dur;
+22682:                      a_prev = a_cur; t_prev = t_cur; a_cur = atk_anim; t_cur = 0.0f; blend = 1.0f; blend_len = 0.10f; busy = 1;
+22683:                  }
+22684:              }
+*****
+
+***** SRC\main.c.bak
+22680:  swing starts in the tail of this one
+22681:              int r1_atk_;      // r1_tap: a weapon that can charge swings on a short tap's release, so holding R1 to charge neve
+22682:  r does a quick swing first
+22683:              { static float r1_held_ = 0.0f; int r1_dn_ = (pad.buttons & SCE_CTRL_RTRIGGER) != 0; if (r1_dn_) r1_held_ += dt;
+22684:                int hw2_ = (wpn_r() < 0) ? 3 : (wpn_r() == 15 ? 1 : wpn_r()), hf2_ = (cl_open && !wr_axe_) ? 1 : 0, ca_ = (w2h_op
+22685:  en_ && a_attack_open >= 0) ? 1 : 0;
+22686:                for (int q = 0; q < N_HVY; q++) if (HVY[q].w == hw2_ && HVY[q].open == hf2_ && hv_atk[q] >= 0) { ca_ = 1; break; 
+22687:  }
+22688:                if (ca_) r1_atk_ = ((rel_ & SCE_CTRL_RTRIGGER) != 0) && r1_held_ <= ((w2h_open_) ? 0.45f : 0.22f) && chg_t < 0.0f
+22689:   && !chg_latch && !spin_on; else r1_atk_ = (pressed & SCE_CTRL_RTRIGGER) != 0;
+22690:                if (!r1_dn_) r1_held_ = 0.0f; }
+22691:              if (hunter_ok && r1_atk_ && (!busy || chain_ok) && xform_t < 0.0f && stam >= (cl_open ? COST_ATTACK_OPEN : COST_ATT
+***** SRC\MAIN.C
+22687:  swing starts in the tail of this one
+22688:              int r1_atk_ = (pressed & SCE_CTRL_RTRIGGER) != 0;      // PS4 R1: instant light attack on press
+22689:              if (hunter_ok && r1_atk_ && (!busy || chain_ok) && xform_t < 0.0f && stam >= (cl_open ? COST_ATTACK_OPEN : COST_ATT
+*****
+
